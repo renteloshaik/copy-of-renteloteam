@@ -3,7 +3,7 @@ import { FaHeart } from "react-icons/fa";
 
 function Footer() {
   return (
-    <footer className="bg-black text-gray-300 px-6 py-3">
+    <footer className="bg-white text-zinc-500 px-6 py-3">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row justify-between items-center text-sm text-gray-400">
           <p className="flex items-center gap-1">

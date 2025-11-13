@@ -13,6 +13,9 @@ import {
   FaFilter,
   FaEllipsisV,
   FaChevronDown,
+  FaEdit,
+  FaTimes,
+  FaSave,
 } from "react-icons/fa";
 import { supabase } from "../supabaseClient";
 
@@ -30,6 +33,11 @@ export default function AllVehicles({ darkMode }) {
     search: "",
   });
 
+  // for editing location
+  const [editingLocation, setEditingLocation] = useState(null); // id of vehicle being edited
+  const [newLocation, setNewLocation] = useState("");
+  const [updatingId, setUpdatingId] = useState(null); // id being updated (for disabling save while request)
+
   useEffect(() => {
     fetchVehicles();
   }, []);
@@ -43,8 +51,43 @@ export default function AllVehicles({ darkMode }) {
     if (!error && data) {
       setVehicles(data);
       setFilteredVehicles(data);
+    } else if (error) {
+      console.error("Fetch vehicles error:", error);
     }
     setLoading(false);
+  };
+
+  const updateVehicleLocation = async (id, updatedLocation) => {
+    if (!updatedLocation || updatedLocation.trim() === "") {
+      alert("Location cannot be empty.");
+      return;
+    }
+    try {
+      setUpdatingId(id);
+      // optimistic UI update
+      setVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, vehicle_location: updatedLocation } : v)));
+      setFilteredVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, vehicle_location: updatedLocation } : v)));
+
+      const { error } = await supabase
+        .from("zoomcar_vehicles")
+        .update({ vehicle_location: updatedLocation })
+        .eq("id", id);
+
+      if (error) {
+        // rollback on error: refetch to be safe
+        console.error("Supabase update error:", error);
+        alert("Failed to update location. Re-fetching data.");
+        await fetchVehicles();
+      } else {
+        setEditingLocation(null);
+      }
+    } catch (err) {
+      console.error("Unexpected error updating location:", err);
+      alert("Unexpected error occurred.");
+      await fetchVehicles();
+    } finally {
+      setUpdatingId(null);
+    }
   };
 
   const isCurrentlyPaused = (start, end) => {
@@ -104,9 +147,7 @@ export default function AllVehicles({ darkMode }) {
     <div className="px-2 sm:px-4">
       {/* Filter Toggle Button */}
       <div className="flex justify-end mb-2">
-        <button
-          onClick={() => setShowFilters(!showFilters)}
-        >
+        <button onClick={() => setShowFilters(!showFilters)}>
           <FaEllipsisV className={`${textPrimary} text-lg`} />
         </button>
       </div>
@@ -232,9 +273,49 @@ export default function AllVehicles({ darkMode }) {
                         </div>
                       </td>
                       <td className={`p-2 border ${borderColor} ${textSecondary}`}>{v.vehicle_model}</td>
-                      <td className={`p-2 border ${borderColor} flex items-center justify-center gap-1 ${textSecondary}`}>
-                        <FaMapMarkerAlt className="text-sky-400" /> {v.vehicle_location}
+
+                      {/* Editable Location - Desktop */}
+                      <td className={`p-2 border ${borderColor} flex items-center justify-center gap-2 ${textSecondary}`}>
+                        <FaMapMarkerAlt className="text-sky-400" />
+                        {editingLocation === v.id ? (
+                          <div className="flex items-center gap-1">
+                            <input
+                              value={newLocation}
+                              onChange={(e) => setNewLocation(e.target.value)}
+                              className="border border-gray-400 rounded px-1 py-0.5 text-xs bg-transparent outline-none"
+                            />
+                            <button
+                              onClick={() => updateVehicleLocation(v.id, newLocation)}
+                              disabled={updatingId === v.id}
+                              title="Save"
+                            >
+                              <FaSave className={`cursor-pointer ${updatingId === v.id ? "opacity-50" : "text-green-400"}`} />
+                            </button>
+                            <button
+                              onClick={() => {
+                                setEditingLocation(null);
+                                setNewLocation("");
+                              }}
+                              title="Cancel"
+                            >
+                              <FaTimes className="text-red-400 cursor-pointer" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1">
+                            <span>{v.vehicle_location || "-"}</span>
+                            <FaEdit
+                              className="text-yellow-400 cursor-pointer ml-1"
+                              title="Edit Location"
+                              onClick={() => {
+                                setEditingLocation(v.id);
+                                setNewLocation(v.vehicle_location || "");
+                              }}
+                            />
+                          </div>
+                        )}
                       </td>
+
                       <td className={`p-2 border ${borderColor} font-semibold ${
                         status === "Paused" ? "text-red-500" : status === "Upcoming Pause" ? "text-yellow-400" : "text-green-400"
                       }`}>{status}</td>
@@ -294,15 +375,55 @@ export default function AllVehicles({ darkMode }) {
                       />
                     )}
                   </div>
+
                   <div className="flex justify-between items-center">
                     <span className={textSecondary}>Model: {v.vehicle_model}</span>
                   </div>
+
+                  {/* Editable Location - Mobile */}
                   <div className="flex justify-between items-center">
-                    <span className={textSecondary}>
+                    <div className="flex items-center gap-2">
                       <FaMapMarkerAlt className="inline text-sky-400 mr-1" />
-                      {v.vehicle_location}
-                    </span>
+                      {editingLocation === v.id ? (
+                        <div className="flex items-center gap-2">
+                          <input
+                            value={newLocation}
+                            onChange={(e) => setNewLocation(e.target.value)}
+                            className="border rounded px-1 py-0.5 text-xs bg-transparent outline-none"
+                          />
+                          <button
+                            onClick={() => updateVehicleLocation(v.id, newLocation)}
+                            disabled={updatingId === v.id}
+                            title="Save"
+                          >
+                            <FaSave className={`cursor-pointer ${updatingId === v.id ? "opacity-50" : "text-green-400"}`} />
+                          </button>
+                          <button
+                            onClick={() => {
+                              setEditingLocation(null);
+                              setNewLocation("");
+                            }}
+                            title="Cancel"
+                          >
+                            <FaTimes className="text-red-400 cursor-pointer" />
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <span className={textSecondary}>{v.vehicle_location || "-"}</span>
+                          <FaEdit
+                            className="text-yellow-400 cursor-pointer ml-1"
+                            title="Edit Location"
+                            onClick={() => {
+                              setEditingLocation(v.id);
+                              setNewLocation(v.vehicle_location || "");
+                            }}
+                          />
+                        </>
+                      )}
+                    </div>
                   </div>
+
                   <div className="flex justify-between items-center">
                     <span
                       className={`font-semibold ${
@@ -312,14 +433,17 @@ export default function AllVehicles({ darkMode }) {
                       Status: {status}
                     </span>
                   </div>
+
                   <div className="flex justify-between items-center">
                     <span className={textSecondary}>
                       Rentelo ID: {v.rentelo_id || "-"}
                     </span>
                   </div>
+
                   <div className="flex justify-between items-center">
                     <span className={textSecondary}>Paused By: {v.pause_done_by || "-"}</span>
                   </div>
+
                   <div className="flex justify-between items-center">
                     <span className={textSecondary}>
                       Pause: {v.pause_start ? `${new Date(v.pause_start).toLocaleString()} → ${new Date(v.pause_end).toLocaleString()}` : "-"}

@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist" # ← if you use Vite
+  # OR use "build" if you used create-react-app
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

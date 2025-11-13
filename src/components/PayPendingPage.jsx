@@ -201,9 +201,9 @@ export default function PayPendingPage() {
     fetchItems();
   }
   return (
-    <div className="p-4 max-w-7xl mx-auto mt-14">
+    <div className="p-4 max-w-7xl mx-auto mt-20">
       <div className="flex flex-row flex-wrap items-center justify-between gap-2 mb-4 text-xs sm:text-sm">
-        <h1 className="text-lg sm:text-2xl font-semibold">Pay Pending</h1>
+        <h1 className="text-lg sm:text-2xl font-bold">Pay Pending</h1>
         <div className="flex items-center gap-1 sm:gap-2">
           <div className="text-xs sm:text-sm">Grand Total Pending:</div>
           <div className="text-sm sm:text-xl font-bold">
@@ -219,23 +219,23 @@ export default function PayPendingPage() {
             setPage(1);
           }}
           placeholder="Search booking id or customer"
-          className="flex-1 p-1 sm:p-2 border rounded shadow-sm min-w-[140px]"
+          className="flex-1 p-1 sm:p-2 border rounded-2xl shadow-sm min-w-[140px]"
         />
         <button
           onClick={openNew}
-          className="px-2 py-1 sm:px-4 sm:py-2 rounded bg-indigo-600 text-white"
+          className="px-2 py-1 sm:px-4 sm:py-2 rounded-2xl bg-red-600 text-white hover:bg-white hover:text-red-500 hover:border border-red-500"
         >
           New
         </button>
         <button
           onClick={fetchItems}
-          className="px-2 py-1 sm:px-4 sm:py-2 rounded border bg-gray-100"
+          className="px-2 py-1 sm:px-4 sm:py-2 rounded-2xl border border-gray-900 hover:bg-red-500 hover:text-white"
         >
           Refresh
         </button>
       </div>
       {showForm && editing && (
-        <div className="mb-4 bg-white p-3 sm:p-4 rounded shadow-sm w-full text-xs sm:text-sm">
+        <div className="mb-4 bg-white shadow-xl p-3 sm:p-4 rounded shadow-sm w-full text-xs sm:text-sm">
           <div className="flex justify-between items-center mb-3">
             <h2 className="text-base sm:text-lg font-medium">
               {editing.id ? "Edit Record" : "New Record"}
@@ -432,11 +432,11 @@ export default function PayPendingPage() {
           </div>
         </div>
       )}
-      <div className="bg-white rounded shadow-sm overflow-hidden w-full">
+      <div className="bg-white rounded-lg shadow-sm overflow-hidden w-full">
         <div className="hidden md:block">
           <table className="w-full table-fixed text-sm">
             <thead>
-              <tr className="bg-gray-50 text-left text-xs text-gray-600">
+              <tr className="bg-red-700 text-left text-xs text-white">
                 <th className="p-2">Booking ID</th>
                 <th className="p-2">Customer</th>
                 <th className="p-2">Pick Up</th>
@@ -458,8 +458,8 @@ export default function PayPendingPage() {
               ) : paged.length ? (
                 paged.map((row) => (
                   <React.Fragment key={row.id}>
-                    <tr className="border-t hover:bg-gray-50">
-                      <td className="p-2">{row.booking_id}</td>
+                    <tr className="bg-red-100 border-t hover:bg-gray-50">
+                      <td className="p-2 font-semibold">{row.booking_id}</td>
                       <td className="p-2">{row.customer_name}</td>
                       <td className="p-2">{format12Hour(row.ride_ext_from)}</td>
                       <td className="p-2">{format12Hour(row.ride_ext_upto)}</td>
@@ -524,8 +524,8 @@ export default function PayPendingPage() {
                       </td>
                     </tr>
                     {row.remarks && (
-                      <tr className="bg-gray-50 text-xs text-gray-700">
-                        <td colSpan={10} className="p-2">
+                      <tr className="bg-red-100 text-xs text-gray-700 border-b border-red-900">
+                        <td colSpan={11} className="p-2">
                           <strong>Recent Remark:</strong> {row.remarks}
                         </td>
                       </tr>

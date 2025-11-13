@@ -1,8 +1,11 @@
 // Dashboard.jsx
 import React, { useEffect, useState, useMemo, Suspense } from "react";
 import { supabase } from "./supabaseClient";
+import { Link } from "react-router-dom";
 
+const CallReports = React.lazy(() => import("./reports/CallReports"));
 const TodaysDropsReport = React.lazy(() => import("./components/TodayDropsReport"));
+const AgentActivityBoard = React.lazy(() => import("./reports/AgentActivityBoard"));
 
 export default function Dashboard() {
   const [loading, setLoading] = useState(true);
@@ -127,16 +130,50 @@ export default function Dashboard() {
     <main className="min-h-screen bg-gray-100 mt-12 p-6">
       <div className="max-w-[1400px] mx-auto">
         <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
+                <section
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
+          aria-label="Dashboard summary cards"
+        >
+          <Link to="/agentTasks"><article className="bg-white p-5 rounded-xl shadow">
+            <p className="text-sm text-gray-700 font-medium">Tasks</p>
+            <p className="text-2xl font-bold text-gray-900">20</p>
+            <p className="text-xs mt-2 text-gray-600">Finished Tasks: 9</p>
+          </article></Link>
+          <article className="bg-white p-5 rounded-xl shadow">
+            <p className="text-sm text-gray-700 font-medium">Zoom Car Bookings</p>
+            <p className="text-2xl font-bold text-gray-900">18</p>
+            <p className="text-xs mt-2 text-gray-600">Upcoming: 7</p>
+          </article>
+          <article className="bg-white p-5 rounded-xl shadow">
+            <p className="text-sm text-gray-700 font-medium">Car Inventory</p>
+            <p className="text-2xl font-bold text-red-700">
+              Upcoming: 31
+            </p>
+          </article>
+          <article className="bg-white p-5 rounded-xl shadow">
+            <p className="text-sm text-gray-700 font-medium">Breakdowns</p>
+            <p className="text-2xl font-bold text-green-700">Complaints: 45</p>
+            <p className="text-xs mt-2 text-gray-600">
+              Open:26
+            </p>
+          </article>
+        </section>
+
+          <section className="mb-10">
+            <Suspense fallback={<div className="text-center py-6 text-gray-600">Loading agent activity...</div>}>
+              <AgentActivityBoard />
+            </Suspense>
+          </section>
 
         <section
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"
           aria-label="Dashboard summary cards"
         >
-          <article className="bg-white p-5 rounded-xl shadow">
+          <Link to="/zoomcarvehicles"><article className="bg-white p-5 rounded-xl shadow">
             <p className="text-sm text-gray-700 font-medium">Total Vehicles</p>
             <p className="text-2xl font-bold text-gray-900">{totals.totalVehicles}</p>
             <p className="text-xs mt-2 text-gray-600">Paused: {totals.pausedVehicles}</p>
-          </article>
+          </article></Link>
           <article className="bg-white p-5 rounded-xl shadow">
             <p className="text-sm text-gray-700 font-medium">Pay Pending Records</p>
             <p className="text-2xl font-bold text-gray-900">{totals.totalPayPendingRecords}</p>
@@ -169,6 +206,7 @@ export default function Dashboard() {
             </div>
           }
         >
+          <CallReports />
           <TodaysDropsReport />
         </Suspense>
       </div>

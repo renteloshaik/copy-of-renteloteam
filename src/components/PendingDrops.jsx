@@ -2,8 +2,8 @@ import yogaImage from "../assests/yoga.png";
 
 export default function PendingDrops() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen px-6 bg-gray-100">
-      <div className="max-w-md w-full bg-white shadow-lg rounded-xl p-6 text-center">
+    <div className="flex flex-col items-center justify-center min-h-screen px-6">
+      <div className="max-w-md w-full p-6 text-center">
         <h1 className="text-2xl font-semibold text-gray-800 mb-4">
           Pending Drops Page
         </h1>
